@@ -76,6 +76,11 @@ Every `/specloop:run-next` (and `/specloop:finalize`) run ends by writing
 line 2 is a one-line reason. The loop runner reads it to decide whether to continue.
 Also record it in `progress.yaml` → `loop`.
 
+This workspace's running loop, if any, is the PID in `files/loop.pid`. Other
+workspaces on the same machine run their own loops (their command line shows
+`--ws=<their path>`): never stop or kill a Specloop process that isn't this
+workspace's.
+
 ## Conventions
 
 - IDs: requirements `R1`, `R1.2`; tasks `001`; changes `C001`; decisions `D001`;

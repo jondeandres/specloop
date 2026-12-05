@@ -9,9 +9,14 @@ argument-hint: "[KEY=VALUE options, e.g. MAX_ITERATIONS=10 MODEL=opus]"
 1. Check that this is a Specloop workspace (`docs/spec.md` and `tasks/` exist) and
    that there are tasks. If not, point to `/specloop:init`, `/specloop:spec-edit`
    or `/specloop:tasks-sync`.
-2. If `docs/spec-changes.yaml` has `synced: false` entries, a task is `blocked`, or the
+2. A loop already running for **this** workspace is the one in `files/loop.pid`
+   (`kill -0 $(cat files/loop.pid)`). Never look for loops machine-wide (`pgrep`,
+   `ps | grep`) and never kill a `specloop-loop` or `claude -p /specloop:run-next`
+   process you did not start from this workspace: other workspaces run their own
+   loops. A loop's command line shows its workspace as `--ws=<path>`.
+3. If `docs/spec-changes.yaml` has `synced: false` entries, a task is `blocked`, or the
    next task is a `checkpoint`, say so in one line and ask whether to start anyway.
-3. Start it detached, from the workspace root, as a normal (foreground) Bash call,
+4. Start it detached, from the workspace root, as a normal (foreground) Bash call,
    prefixed by any options the user gave: `$ARGUMENTS specloop-loop --detach`.
    Options: `MAX_ITERATIONS` (50), `MAX_HOURS` (8), `MAX_BUDGET_USD` (per
    iteration), `PERMISSION_MODE` (auto), `MODEL`, `MAX_RETRIES` (2, network/API
@@ -21,12 +26,12 @@ argument-hint: "[KEY=VALUE options, e.g. MAX_ITERATIONS=10 MODEL=opus]"
    terminal closing. Never run it with `run_in_background` without `--detach`:
    the loop would die with that task.
    Exit 3 → a loop is already running (`files/loop.pid`); say so and stop.
-4. Watch it: start a waiter **in the background** (Bash, `run_in_background`) so you
+5. Watch it: start a waiter **in the background** (Bash, `run_in_background`) so you
    are told when it ends:
    `while kill -0 <PID> 2>/dev/null; do sleep 30; done; echo "exit $(cat files/loop.exit)"; tail -n 5 <output file>`.
    If the waiter is stopped, the loop keeps running; check it with
    `kill -0 $(cat files/loop.pid)`.
-5. Tell the user it is running, that its output and iteration logs go to
+6. Tell the user it is running, that its output and iteration logs go to
    `files/logs/`, and that `touch files/STOP` stops it after the current iteration
    (`kill $(cat files/loop.pid)` stops it now; the task in progress resumes on the
    next run).

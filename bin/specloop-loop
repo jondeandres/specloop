@@ -8,6 +8,9 @@
 #           launching terminal or agent's process group), print its PID and
 #           output file, and return at once. The running loop's PID is in
 #           files/loop.pid; its exit code is written to files/loop.exit.
+#
+# The loop's command line carries its workspace (--ws=<path>), so `ps` tells loops
+# of different workspaces apart. Find this workspace's loop via files/loop.pid only.
 # Config (env vars):
 #   MAX_ITERATIONS   default 50
 #   MAX_HOURS        default 8     wall-clock limit for the whole run
@@ -32,6 +35,17 @@ if [[ ! -d docs || ! -d tasks || ! -d files ]]; then
   exit 2
 fi
 
+detach=0; has_ws=0
+for a in "$@"; do
+  case "$a" in
+    --detach) detach=1 ;;
+    --ws=*)   has_ws=1 ;;
+    *) echo "specloop-loop: unknown argument: $a (usage: specloop-loop [--detach])" >&2; exit 64 ;;
+  esac
+done
+# Re-exec with the workspace in argv, so `ps` shows which workspace this loop serves.
+(( has_ws )) || exec "$0" --ws="$PWD" "$@"
+
 PIDFILE="files/loop.pid"
 EXITFILE="files/loop.exit"
 LOG_DIR="files/logs"
@@ -42,14 +56,14 @@ if [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
   exit 3
 fi
 
-if [[ "${1:-}" == "--detach" ]]; then
+if (( detach )); then
   out="$LOG_DIR/loop-$(date +%Y%m%d-%H%M%S).out"
   rm -f "$EXITFILE"
   # New session: signals aimed at the launcher's process group don't reach the loop.
   if command -v setsid >/dev/null; then
-    nohup setsid "$0" >"$out" 2>&1 </dev/null &
+    nohup setsid "$0" --ws="$PWD" >"$out" 2>&1 </dev/null &
   else  # macOS has no setsid(1)
-    nohup perl -MPOSIX -e 'POSIX::setsid() or die "setsid: $!\n"; exec @ARGV' "$0" >"$out" 2>&1 </dev/null &
+    nohup perl -MPOSIX -e 'POSIX::setsid() or die "setsid: $!\n"; exec @ARGV' "$0" --ws="$PWD" >"$out" 2>&1 </dev/null &
   fi
   for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -s "$PIDFILE" ]] && break; sleep 0.5; done
   if [[ ! -s "$PIDFILE" ]]; then echo "specloop-loop: failed to start — see $out" >&2; exit 1; fi
