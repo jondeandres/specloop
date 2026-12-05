@@ -1,7 +1,8 @@
 {
   "name": "specloop",
-  "version": "0.1.0",
   "description": "Spec-driven, self-validating build loop: spec → design → tasks → one validated task per fresh session → PRs.",
-  "author": { "name": "jondeandres" },
+  "author": {
+    "name": "jondeandres"
+  },
   "repository": "https://github.com/jondeandres/specloop"
 }

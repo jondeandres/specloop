@@ -83,17 +83,23 @@ tasks for removed requirements become `obsolete`.
 ## Install
 
 The plugin is published from this private repository, so you need read access to
-`jondeandres/specloop` and working git credentials for GitHub (`gh auth login`, an SSH
-key, or `GITHUB_TOKEN` for background updates).
+`jondeandres/specloop` and git credentials for GitHub that work without a prompt: run
+`gh auth setup-git`, or use an SSH key loaded in `ssh-agent`. A `GITHUB_TOKEN` on its
+own isn't enough for background updates.
 
 ```bash
 claude plugin marketplace add jondeandres/specloop
 claude plugin install specloop@jondeandres
 ```
 
-Update later with `claude plugin update specloop@jondeandres`. Every workspace picks up
-the new skills; only `CLAUDE.md` and `.claude/settings.json`, which `init` copied into
-the workspace, stay as they were.
+Every push to `main` is a release: the plugin has no `version` field, so the
+commit SHA is the version. To update, run `/specloop:update` in Claude (or
+`claude plugin update specloop@jondeandres` in a shell), then `/reload-plugins`. Loop
+iterations are fresh sessions and pick up the new version on their own.
+
+Plugin updates don't touch `CLAUDE.md` and `.claude/settings.json`, which `init`
+copied into each workspace. Rerun `/specloop:init` there: it compares them with the
+new templates and offers to merge the differences.
 
 ## Quick start
 
@@ -168,7 +174,7 @@ my-project/
 specloop/
 ├── .claude-plugin/           # plugin.json + marketplace.json (this repo is its own marketplace)
 ├── skills/                   # init, spec-edit, design-review, tasks-sync, run-next,
-│                             # loop, unblock, project-status, finalize
+│                             # loop, unblock, project-status, finalize, update
 ├── agents/validator.md       # independent verifier (specloop:validator)
 ├── bin/
 │   ├── specloop-init         # workspace scaffolding, used by /specloop:init
@@ -211,6 +217,7 @@ notes: []
 | `/specloop:unblock` | skill | Walk through blockers with you, record decisions, reset tasks |
 | `/specloop:project-status` | skill | Read-only status report |
 | `/specloop:finalize` | skill | Final validation, push, open one PR per repo |
+| `/specloop:update` | skill | Update the plugin from the marketplace |
 | `specloop:validator` | subagent | Independent PASS/FAIL with evidence and a test-integrity audit |
 
 **Why mostly skills?** Skills hold procedure and run in the main thread, where you
