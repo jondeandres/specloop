@@ -20,6 +20,10 @@
 #   MAX_RETRIES      default 2     retries of an iteration that failed on a network/API
 #                                  error (waits 1 min, then 5 min); other errors stop at once
 #
+# Usage limit ("You've hit your … limit · resets 4:40pm (Europe/Madrid)"): the loop
+# waits until the reset time (+1 min) and reruns the iteration, as long as that is
+# within MAX_HOURS; an unreadable reset time waits 30 min. These waits are not retries.
+#
 # On macOS each iteration runs under `caffeinate -i`, so idle sleep does not suspend it
 # (closing the lid on battery still does).
 #
@@ -89,6 +93,37 @@ args=(-p "/specloop:run-next" --permission-mode "$PERMISSION_MODE")
 run=(claude)
 command -v caffeinate >/dev/null && run=(caffeinate -i claude)
 
+# Usage limit reached: wait for the reset instead of failing.
+LIMIT_RE="hit your [a-z ]*limit"
+
+# Epoch seconds of the next HH:MM (24h) in timezone $3 (empty = local), today or tomorrow.
+next_epoch_at() {
+  local hh=$1 mm=$2 tz=$3 day t now
+  now=$(date +%s)
+  for day in 0 1; do
+    if date -j >/dev/null 2>&1; then  # BSD date (macOS)
+      t=$(TZ="${tz:-${TZ:-}}" date -j -v+"${day}"d -v"${hh}"H -v"${mm}"M -v0S +%s 2>/dev/null) || return 1
+    else                              # GNU date
+      t=$(TZ="${tz:-${TZ:-}}" date -d "$(TZ="${tz:-${TZ:-}}" date -d "+$day day" +%F) $hh:$mm:00" +%s 2>/dev/null) || return 1
+    fi
+    (( t > now )) && { echo "$t"; return 0; }
+  done
+  return 1
+}
+
+# Seconds to wait for the limit in log $1 to reset (+60 s margin); 1800 if the time can't be read.
+limit_wait() {
+  local line hh mm ap tz t
+  line=$(grep -oE "resets [0-9]{1,2}(:[0-9]{2})? ?[ap]m( \([A-Za-z_/+-]+\))?" "$1" | tail -1)
+  if [[ "$line" =~ resets\ ([0-9]{1,2})(:([0-9]{2}))?\ ?([ap]m)(\ \(([^\)]+)\))? ]]; then
+    hh=$((10#${BASH_REMATCH[1]})); mm=$((10#${BASH_REMATCH[3]:-0})); ap=${BASH_REMATCH[4]}; tz=${BASH_REMATCH[6]:-}
+    (( hh == 12 )) && hh=0
+    [[ "$ap" == pm ]] && hh=$(( hh + 12 ))
+    if t=$(next_epoch_at "$hh" "$mm" "$tz"); then echo $(( t - $(date +%s) + 60 )); return; fi
+  fi
+  echo 1800
+}
+
 # Errors worth retrying: the connection or the API, not the task.
 TRANSIENT='API Error: (Unable to connect|Connection|Request timed out|5[0-9][0-9]|Overloaded)|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|overloaded_error'
 
@@ -125,6 +160,21 @@ for (( i = 1; i <= MAX_ITERATIONS; i++ )); do
     rc=0; wait "$child" || rc=$?
     child=""
     (( rc == 0 )) && break
+
+    if grep -qiE "$LIMIT_RE" "$log"; then
+      delay=$(limit_wait "$log")
+      until_ts=$(( $(date +%s) + delay ))
+      if (( until_ts >= deadline )); then
+        say "Usage limit reached and it resets after the time limit (${MAX_HOURS}h) — stopping. See $log"; exit 14
+      fi
+      say "Usage limit reached — waiting until $(date -r "$until_ts" +%H:%M 2>/dev/null || date -d "@$until_ts" +%H:%M), then rerunning this iteration."
+      while (( $(date +%s) < until_ts )); do
+        sleep 30 & child=$!; wait "$child" || true; child=""
+        if [[ -f "$STOP" ]]; then rm -f "$STOP"; say "STOP file found — stopping."; exit 0; fi
+      done
+      (( try-- )) || true   # a limit wait is not a retry
+      continue
+    fi
 
     if (( try < MAX_RETRIES )) && grep -qE "$TRANSIENT" "$log"; then
       delay=$(( try == 0 ? 60 : 300 ))

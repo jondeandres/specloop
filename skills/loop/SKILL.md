@@ -20,7 +20,7 @@ argument-hint: "[KEY=VALUE options, e.g. MAX_ITERATIONS=10 MODEL=opus]"
    prefixed by any options the user gave: `$ARGUMENTS specloop-loop --detach`.
    Options: `MAX_ITERATIONS` (50), `MAX_HOURS` (8), `MAX_BUDGET_USD` (per
    iteration), `PERMISSION_MODE` (auto), `MODEL`, `MAX_RETRIES` (2, network/API
-   errors only). It returns at once with the loop's
+   errors only). A usage limit is not an error: the loop waits for its reset time. It returns at once with the loop's
    PID and output file (`files/logs/loop-*.out`). The loop runs in its own session,
    so it survives this session's background tasks being stopped, and the IDE or
    terminal closing. Never run it with `run_in_background` without `--detach`:
@@ -46,5 +46,5 @@ When it ends, read `files/loop.exit` and `files/.loop-signal` and point to the n
 | 10 | blocked / needs a human | `/specloop:unblock` |
 | 11 | architecture checkpoint | `/specloop:design-review` |
 | 12, 13 | no signal / claude error | read the newest log in `files/logs/` |
-| 14 | iteration or time limit | restart when ready |
+| 14 | iteration or time limit (also: usage limit resets after `MAX_HOURS`) | restart when ready |
 | 15 | interrupted by a signal | restart: the task in progress resumes |
