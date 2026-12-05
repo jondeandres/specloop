@@ -22,7 +22,6 @@ opens the pull requests. When it needs a human decision, it stops and asks.
 ## Requirements
 
 - [Claude Code](https://code.claude.com) with plugin support
-- Read access to `jondeandres/specloop`, and git credentials that work without a prompt (`gh auth setup-git` or an SSH key)
 - `gh` CLI, used by `/specloop:finalize` to open pull requests
 
 ## Installation

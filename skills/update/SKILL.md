@@ -12,9 +12,8 @@ allowed-tools: Bash(claude plugin list*) Bash(claude plugin marketplace update j
 3. Update the plugin: `claude plugin update specloop@jondeandres --scope <scope from step 1>`.
 4. Run `claude plugin list` again and report the version before and after.
    - Same version → "Specloop is already up to date."
-   - A git authentication error → the repo is private: the user needs read access to
-     `jondeandres/specloop` and git credentials that work without a prompt
-     (`gh auth setup-git`, or an SSH key in `ssh-agent`).
+   - A git or network error → show it, and check that `github.com/jondeandres/specloop`
+     is reachable from this machine.
 5. If it changed, tell the user:
    - Run `/reload-plugins` to use the new version in this session (or start a new one).
      The loop picks it up automatically: every iteration is a new session.
