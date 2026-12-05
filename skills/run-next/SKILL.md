@@ -84,7 +84,8 @@ pass your reasoning or opinions about the code.
 - Commit in the repo: `git add -A && git commit -m "[T<id>] <title>"`.
 - Task: `status: done`, plus a `learning` note if there is something worth keeping.
 - `progress.yaml`: log entry, new `learnings`/`decisions`, refresh `summary`,
-  `current_task: null`.
+  `current_task: null`. Keep the last ~30 `learnings`; fold older or stale ones
+  into `summary` or drop them (same as `log`).
 - Signal `CONTINUE`.
 
 **failed**

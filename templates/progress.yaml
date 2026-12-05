@@ -25,6 +25,7 @@ decisions: []
 #    source: user | task 007 | design-review
 
 # Facts future tasks must know (gotchas, conventions, environment quirks).
+# Keep the last ~30; fold older or stale ones into `summary` or drop them.
 learnings: []
 #  - date: 2026-01-31
 #    task: "007"
