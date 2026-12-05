@@ -110,7 +110,9 @@ for (( i = 1; i <= MAX_ITERATIONS; i++ )); do
     CHECKPOINT)  say "Checkpoint: $reason → run /design-review, then restart."; exit 11 ;;
     BLOCKED|NEEDS_HUMAN)
                  say "$signal: $reason → run /unblock, then restart."; exit 10 ;;
-    *)           say "No loop signal written — stopping to be safe. See $log"; exit 12 ;;
+    *)           stray="$(ls repos/*/"$SIGNAL" 2>/dev/null | head -1 || true)"
+                 [[ -n "$stray" ]] && say "Found a loop signal in the wrong place: $stray (written from inside a repo)."
+                 say "No loop signal written — stopping to be safe. See $log"; exit 12 ;;
   esac
 done
 

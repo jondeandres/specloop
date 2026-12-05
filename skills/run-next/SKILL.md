@@ -8,6 +8,11 @@ description: Run one Specloop iteration — pick the next task in tasks/, implem
 Do exactly one task, then **always** finish by writing the loop signal (step 8),
 even when something goes wrong.
 
+**Workspace root:** the folder this session started in. Run `pwd` first and keep that
+absolute path. Your shell's working directory persists between Bash calls, so after
+working in `repos/<name>` a relative path like `files/` or `tasks/` points into the
+repo. Address workspace files by their absolute path in Bash.
+
 ## 1. Pick
 
 Read `tasks/*.yaml` and `tasks/progress.yaml`.
@@ -89,9 +94,10 @@ pass your reasoning or opinions about the code.
 **blocked** (from step 4) → signal `BLOCKED`.
 
 Always add a `log` entry, then commit the workspace:
-`git add docs tasks && git commit -m "task <id>: <outcome>"`.
+`cd <workspace root> && git add docs tasks && git commit -m "task <id>: <outcome>"`.
 
 ## 8. Signal
 
-Write `files/.loop-signal` (line 1: signal, line 2: one-line reason) and update
+Write `<workspace root>/files/.loop-signal` (absolute path; line 1: signal, line 2:
+one-line reason), check it is there (`cat` it), and update
 `progress.yaml` → `loop`. End with a 2–3 line summary of what happened.

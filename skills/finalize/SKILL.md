@@ -5,6 +5,10 @@ description: Finish a Specloop project once every task is done or obsolete - run
 
 # Finalize
 
+Run `pwd` first and keep the workspace root's absolute path: after working in
+`repos/<name>` your shell stays there, so write workspace files (`tasks/`,
+`files/.loop-signal`) by absolute path.
+
 ## 1. Preconditions
 
 Every task is `done` or `obsolete`, and `docs/spec-changes.yaml` has no unsynced
