@@ -1,0 +1,10 @@
+# Cloned project repositories (separate git repos)
+repos/*
+!repos/.gitkeep
+
+# Scratch space: temp files, loop logs, loop signal
+files/*
+!files/.gitkeep
+
+.claude/settings.local.json
+.DS_Store

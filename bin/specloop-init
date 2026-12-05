@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Scaffold a Specloop workspace in the current directory (or the one given).
+# Never overwrites: existing files are reported as "skipped" for a manual merge.
+set -euo pipefail
+
+TEMPLATES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../templates" && pwd)"
+TARGET="${1:-$PWD}"
+mkdir -p "$TARGET"
+cd "$TARGET"
+
+say() { printf '%-8s %s\n' "$1" "$2"; }
+
+for d in docs tasks repos files; do
+  if [[ -e "$d/.gitkeep" ]]; then say exists "$d/"
+  else mkdir -p "$d" && touch "$d/.gitkeep" && say created "$d/"; fi
+done
+
+copy() { # template destination
+  if [[ -e "$2" ]] && cmp -s "$TEMPLATES/$1" "$2"; then say exists "$2"
+  elif [[ -e "$2" ]]; then say skipped "$2 (already exists: merge by hand)"
+  else mkdir -p "$(dirname "$2")" && cp "$TEMPLATES/$1" "$2" && say created "$2"; fi
+}
+copy CLAUDE.md CLAUDE.md
+copy settings.json .claude/settings.json
+
+# .gitignore: append any missing Specloop lines instead of skipping.
+if [[ -e .gitignore ]]; then
+  added=0
+  while IFS= read -r line; do
+    [[ -z "$line" || "$line" == \#* ]] && continue
+    if ! grep -qxF -- "$line" .gitignore; then echo "$line" >> .gitignore; added=1; fi
+  done < "$TEMPLATES/workspace.gitignore"
+  if (( added )); then say updated .gitignore; else say exists .gitignore; fi
+else
+  cp "$TEMPLATES/workspace.gitignore" .gitignore && say created .gitignore
+fi
+
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  say exists "git repository"
+else
+  git init -q && say created "git repository"
+fi

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="670" viewBox="0 0 1500 670">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+  <filter id="s" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#111827" flood-opacity="0.08"/></filter>
+</defs>
+<rect width="1500" height="670" fill="#FFFFFF"/>
+<rect x="40" y="40" width="280" height="50" rx="25" fill="#FFF7E6" stroke="#F59E0B" stroke-width="1.6"/>
+<text x="180" y="71" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#92400E" font-weight="650" text-anchor="middle" >checkpoint task → CHECKPOINT</text>
+<path d="M180,150 L180,94" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+<rect x="340" y="40" width="280" height="50" rx="25" fill="#FFF0F3" stroke="#F43F5E" stroke-width="1.6"/>
+<text x="480" y="71" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#BE123C" font-weight="650" text-anchor="middle" >blocked task → BLOCKED</text>
+<path d="M480,150 L480,94" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+<rect x="640" y="40" width="280" height="50" rx="25" fill="#1F2937" stroke="#1F2937" stroke-width="1.6"/>
+<text x="780" y="71" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#FFFFFF" font-weight="650" text-anchor="middle" >nothing left → /finalize → DONE</text>
+<path d="M780,150 L780,94" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+<path d="M80,258 L80,150 L740,150" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+<text x="760" y="155" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="500" text-anchor="start" >Pick may stop the loop instead</text>
+<rect x="40" y="258" width="170" height="84" rx="12" fill="#E8F8F0" stroke="#10B981" stroke-width="1.6" filter="url(#s)"/>
+<text x="125.0" y="296.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#047857" font-weight="650" text-anchor="middle" >1 · Pick</text>
+<text x="125.0" y="318.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >next runnable task</text>
+<path d="M210,300 L246,300" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="250" y="258" width="170" height="84" rx="12" fill="#E8F8F0" stroke="#10B981" stroke-width="1.6" filter="url(#s)"/>
+<text x="335.0" y="296.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#047857" font-weight="650" text-anchor="middle" >2 · Load context</text>
+<text x="335.0" y="318.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >task · spec · design · notes</text>
+<path d="M420,300 L456,300" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="460" y="258" width="170" height="84" rx="12" fill="#E8F8F0" stroke="#10B981" stroke-width="1.6" filter="url(#s)"/>
+<text x="545.0" y="296.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#047857" font-weight="650" text-anchor="middle" >3 · Tests first</text>
+<text x="545.0" y="318.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >e2e tests, then code</text>
+<path d="M630,300 L666,300" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="670" y="258" width="170" height="84" rx="12" fill="#E8F8F0" stroke="#10B981" stroke-width="1.6" filter="url(#s)"/>
+<text x="755.0" y="296.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#047857" font-weight="650" text-anchor="middle" >4 · Self-check</text>
+<text x="755.0" y="318.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >task + regression suite</text>
+<path d="M840,300 L876,300" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="880" y="258" width="170" height="84" rx="12" fill="#FFF0F3" stroke="#F43F5E" stroke-width="1.6" filter="url(#s)"/>
+<text x="965.0" y="296.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#BE123C" font-weight="650" text-anchor="middle" >5 · Validator</text>
+<text x="965.0" y="318.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >independent subagent</text>
+<path d="M1050,300 L1066,300" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<polygon points="1140,242 1210,300 1140,358 1070,300" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.6" filter="url(#s)"/>
+<text x="1140" y="305" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="600" text-anchor="middle" >verdict</text>
+<path d="M1210,300 L1256,300" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="1233" y="290" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#047857" font-weight="700" text-anchor="middle" >PASS</text>
+<rect x="1260" y="258" width="200" height="84" rx="12" fill="#E8F8F0" stroke="#10B981" stroke-width="1.6" filter="url(#s)"/>
+<text x="1360.0" y="296.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#047857" font-weight="650" text-anchor="middle" >6 · Record</text>
+<text x="1360.0" y="318.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >commit · done · learnings</text>
+<path d="M1360,258 L1360,205 L125,205 L125,254" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="742" y="196" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#047857" font-weight="650" text-anchor="middle" >CONTINUE  ·  next iteration starts a fresh session</text>
+<path d="M1140,358 L1140,416" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="1152" y="392" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#BE123C" font-weight="700" text-anchor="start" >FAIL</text>
+<rect x="1055" y="420" width="170" height="84" rx="12" fill="#FFF7E6" stroke="#F59E0B" stroke-width="1.6" filter="url(#s)"/>
+<text x="1140.0" y="458.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#92400E" font-weight="650" text-anchor="middle" >attempts + 1</text>
+<text x="1140.0" y="480.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >notes for next session</text>
+<path d="M1055,462 L954,462" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<polygon points="880,412 950,462 880,512 810,462" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.6" filter="url(#s)"/>
+<text x="880" y="459" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="600" text-anchor="middle" >attempts</text>
+<text x="880" y="477" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="600" text-anchor="middle" >&lt; 3 ?</text>
+<path d="M810,462 L125,462 L125,346" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="470" y="452" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="600" text-anchor="middle" >yes  ·  retry — the notes carry the context</text>
+<path d="M880,512 L880,556" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="892" y="538" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#BE123C" font-weight="700" text-anchor="start" >no</text>
+<rect x="770" y="560" width="220" height="76" rx="12" fill="#FFF0F3" stroke="#F43F5E" stroke-width="1.6" filter="url(#s)"/>
+<text x="880.0" y="594.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#BE123C" font-weight="650" text-anchor="middle" >BLOCKED</text>
+<text x="880.0" y="616.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >open question → /unblock</text>
+</svg>

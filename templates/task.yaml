@@ -1,0 +1,21 @@
+id: "007"
+title: Short imperative title
+type: build                 # build | checkpoint
+status: todo                # todo | in_progress | done | blocked | obsolete
+covers: [R2, R2.1]          # spec requirement IDs this task implements ([] for harness/checkpoint tasks)
+repo: <name>                # from the spec's Repositories table; null if none
+depends_on: ["005"]
+origin: C001                # spec change that produced this task
+description: |
+  What to build and why, with enough detail for a session that has never seen
+  this project. Point at the relevant design.md components.
+acceptance_criteria:
+  - Observable, testable statement.
+validation:                 # executable checks, run from the workspace root; all must exit 0
+  - name: e2e — <behavior>
+    run: cd repos/<name> && <test command>
+attempts: 0
+notes: []
+#  - date: 2026-01-31T14:05
+#    kind: attempt          # attempt | learning | change | decision
+#    text: What happened / what to try next.

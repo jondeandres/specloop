@@ -1,0 +1,49 @@
+# Project memory. Read at the start of every session. Keep it short and true.
+project: ""
+updated: null
+summary: |
+  Not started.
+current_task: null
+loop:
+  last_signal: null        # CONTINUE | CHECKPOINT | BLOCKED | NEEDS_HUMAN | DONE
+  last_reason: null
+  last_run: null
+
+# One entry per iteration, newest last. Keep the last ~30; fold older ones into `summary`.
+log: []
+#  - date: 2026-01-31T14:05
+#    task: "007"
+#    outcome: done          # done | failed | blocked | checkpoint | finalized
+#    summary: One or two lines.
+
+# Decisions taken by the user or during implementation.
+decisions: []
+#  - id: D001
+#    date: 2026-01-31
+#    decision: <what>
+#    rationale: <why>
+#    source: user | task 007 | design-review
+
+# Facts future tasks must know (gotchas, conventions, environment quirks).
+learnings: []
+#  - date: 2026-01-31
+#    task: "007"
+#    learning: <what>
+
+# Questions that need a human. The loop stops while a task is blocked on one.
+open_questions: []
+#  - id: Q001
+#    date: 2026-01-31
+#    task: "007"
+#    kind: blocker          # blocker | architecture | spec
+#    question: <the decision needed>
+#    context: <what was tried, evidence>
+#    options: [<a>, <b>]
+#    recommendation: <a>
+#    status: open           # open | resolved
+#    resolution: null
+
+pull_requests: []
+#  - repo: <name>
+#    url: <url>
+#    opened: 2026-01-31

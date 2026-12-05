@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="420" viewBox="0 0 1540 420">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+  <filter id="s" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#111827" flood-opacity="0.08"/></filter>
+</defs>
+<rect width="1540" height="420" fill="#FFFFFF"/>
+<rect x="40" y="135" width="200" height="90" rx="12" fill="#F1EDFF" stroke="#7C5CFF" stroke-width="1.6" filter="url(#s)"/>
+<text x="140.0" y="176.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#4B32C3" font-weight="650" text-anchor="middle" >You</text>
+<text x="140.0" y="198.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >“the system should also…”</text>
+<path d="M240,180 L286,180" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="290" y="135" width="210" height="90" rx="12" fill="#EAF2FF" stroke="#3B82F6" stroke-width="1.6" filter="url(#s)"/>
+<text x="395.0" y="176.0" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="17" fill="#1D4ED8" font-weight="650" text-anchor="middle" >/spec-edit</text>
+<text x="395.0" y="198.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >edit spec.md · stable IDs</text>
+<path d="M500,180 L546,180" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="550" y="135" width="230" height="90" rx="12" fill="#FFF7E6" stroke="#F59E0B" stroke-width="1.6" filter="url(#s)"/>
+<text x="665.0" y="176.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#92400E" font-weight="650" text-anchor="middle" >log C00N</text>
+<text x="665.0" y="198.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >spec-changes.yaml · synced: false</text>
+<path d="M780,180 L796,180" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<polygon points="870,122 942,180 870,238 798,180" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.6" filter="url(#s)"/>
+<text x="870" y="177" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="600" text-anchor="middle" >Update</text>
+<text x="870" y="195" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="600" text-anchor="middle" >tasks/ now?</text>
+<path d="M942,180 L996,180" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="968" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#047857" font-weight="700" text-anchor="middle" >yes</text>
+<rect x="1000" y="135" width="200" height="90" rx="12" fill="#EAF2FF" stroke="#3B82F6" stroke-width="1.6" filter="url(#s)"/>
+<text x="1100.0" y="176.0" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="17" fill="#1D4ED8" font-weight="650" text-anchor="middle" >/tasks-sync</text>
+<text x="1100.0" y="198.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="middle" >plan → confirm → write</text>
+<path d="M1200,180 L1236,180" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1240" y="70" width="280" height="230" rx="12" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.6" filter="url(#s)"/>
+<text x="1260" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6B7280" font-weight="700" text-anchor="start" letter-spacing="1.5">SYNC RULES</text>
+<text x="1260" y="132" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#111827" font-weight="600" text-anchor="start" >new requirement</text>
+<text x="1390" y="132" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="start" >→ new task</text>
+<text x="1260" y="158" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#111827" font-weight="600" text-anchor="start" >todo task</text>
+<text x="1390" y="158" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="start" >→ edited in place</text>
+<text x="1260" y="184" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#111827" font-weight="600" text-anchor="start" >done task</text>
+<text x="1390" y="184" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="start" >→ never edited,</text>
+<text x="1260" y="210" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#111827" font-weight="600" text-anchor="start" ></text>
+<text x="1390" y="210" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="start" >follow-up task</text>
+<text x="1260" y="236" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#111827" font-weight="600" text-anchor="start" >removed req.</text>
+<text x="1390" y="236" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B7280" font-weight="400" text-anchor="start" >→ task obsolete</text>
+<line x1="1260" y1="258" x2="1500" y2="258" stroke="#E5E7EB"/>
+<text x="1260" y="282" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#047857" font-weight="650" text-anchor="start" >then C00N → synced: true</text>
+<path d="M870,238 L870,301" fill="none" stroke="#6B7280" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="882" y="272" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#BE123C" font-weight="700" text-anchor="start" >no</text>
+<rect x="770" y="305" width="200" height="56" rx="28" fill="#FFF7E6" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="870" y="330" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#92400E" font-weight="650" text-anchor="middle" >stays pending</text>
+<text x="870" y="348" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6B7280" font-weight="400" text-anchor="middle" >visible in /project-status</text>
+<path d="M970,333 L1150,333 L1150,229" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="985" y="324" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6B7280" font-weight="600" text-anchor="start" >later: “sync the tasks”</text>
+</svg>

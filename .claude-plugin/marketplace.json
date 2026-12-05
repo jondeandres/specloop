@@ -1,0 +1,12 @@
+{
+  "name": "jondeandres",
+  "owner": { "name": "jondeandres" },
+  "description": "jondeandres Claude Code plugins.",
+  "plugins": [
+    {
+      "name": "specloop",
+      "source": "./",
+      "description": "Spec-driven, self-validating build loop for Claude Code."
+    }
+  ]
+}
