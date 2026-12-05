@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Skills &amp; agents — Specloop</title>
+<meta name="description" content="Reference for Specloop's skills, the validator subagent, the loop runner, workspace files and updates." />
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="./" class="brand"><span class="logo">S</span><b>Specloop</b></a>
+    <nav class="nav-links">
+      <a href="./#flow">The factory</a>
+      <a href="./#iteration">One iteration</a>
+      <a href="./#gates">Human gates</a>
+      <a href="reference.html" aria-current="page">Skills &amp; agents</a>
+      <a href="https://github.com/jondeandres/specloop" class="nav-icon" target="_blank" rel="noopener" aria-label="Specloop on GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.93.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0012 .5z"/></svg></a>
+      <a href="./#install" class="btn btn-primary">Install</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Reference</p>
+      <h1 class="title-xl" style="max-width:18ch">Skills, agents <em>&amp; the runner.</em></h1>
+      <p class="lede" style="margin-top:24px">Everything the plugin installs. Skills are called as <code>/specloop:&lt;name&gt;</code>, or Claude picks them up from plain language such as "sync the tasks" or "start implementing".</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap ref-layout">
+      <aside class="toc">
+        <span class="panel-label">On this page</span>
+        <a href="#skills">Skills</a>
+        <a href="#validator">Validator subagent</a>
+        <a href="#runner">Loop runner</a>
+        <a href="#workspace">Workspace files</a>
+        <a href="#updating">Updating</a>
+      </aside>
+
+      <div>
+        <div class="ref-section" id="skills">
+          <p class="eyebrow">Skills</p>
+          <h2 class="title-lg">Ten skills, one lifecycle.</h2>
+
+          <p class="phase">Set up</p>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:init</h3><span class="tag">once per project</span></div>
+            <p>Scaffolds a workspace in the current folder. It never overwrites: if a file already exists, it shows the difference from the template and offers to merge.</p>
+            <dl><dt>Creates</dt><dd><code>docs/</code> <code>tasks/</code> <code>repos/</code> <code>files/</code>, <code>CLAUDE.md</code>, <code>.claude/settings.json</code>, <code>.gitignore</code>, a git repo</dd>
+                <dt>Next</dt><dd>Describe the project, or run <code>/specloop:spec-edit</code></dd></dl>
+          </article>
+
+          <p class="phase">Define</p>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:spec-edit</h3><span class="tag accent">human</span></div>
+            <p>Creates or changes the spec. A new spec starts with a short interview; later edits add, modify or strike through requirements, keeping their IDs stable. Every edit is logged as <code>C00N</code>.</p>
+            <dl><dt>Writes</dt><dd><code>docs/spec.md</code>, <code>docs/spec-changes.yaml</code></dd>
+                <dt>Triggers</dt><dd>"the system should also…", "drop requirement R3", "modify the spec"</dd>
+                <dt>Next</dt><dd>Offers <code>/specloop:design-review</code> on architecture impact, then asks whether to sync the tasks</dd></dl>
+          </article>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:design-review</h3><span class="tag accent">human</span></div>
+            <p>Prepares the architecture decision; you make it. Used for the initial design, at checkpoint tasks, and when a spec change or a learning challenges the design. Decisions become ADRs.</p>
+            <dl><dt>Writes</dt><dd><code>docs/design.md</code> (ADRs, revisit triggers), decisions in <code>tasks/progress.yaml</code></dd>
+                <dt>Resolves</dt><dd><span class="tag accent mono">CHECKPOINT</span></dd></dl>
+          </article>
+
+          <p class="phase">Plan</p>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:tasks-sync</h3><span class="tag">planning</span></div>
+            <p>Generates tasks from the spec, or applies pending spec changes to existing ones. The validation harness always comes first, work is cut into vertical slices, and checkpoint tasks are placed at the milestones. Tasks that are already done are never edited.</p>
+            <dl><dt>Writes</dt><dd><code>tasks/NNN-slug.yaml</code>, <code>tasks/progress.yaml</code>; marks changes <code>synced: true</code></dd>
+                <dt>Checks</dt><dd>Every requirement covered, dependencies valid, YAML parses</dd></dl>
+          </article>
+
+          <p class="phase">Build</p>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:run-next</h3><span class="tag">one iteration</span></div>
+            <p>Runs one task through pick, prepare, load context, tests first, self-check, independent validation and record. Every run ends by writing a loop signal, even when something goes wrong.</p>
+            <dl><dt>Writes</dt><dd>Code and a <code>[T007]</code> commit in <code>repos/&lt;name&gt;</code>; the task's status and notes; <code>files/.loop-signal</code></dd>
+                <dt>Retries</dt><dd>3 attempts, then <span class="tag accent mono">BLOCKED</span> with an open question</dd></dl>
+          </article>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:loop</h3><span class="tag">unattended</span></div>
+            <p>Starts the <a href="#runner">loop runner</a> in the background. It warns first if there are unsynced changes, blocked tasks or a pending checkpoint.</p>
+            <dl><dt>Arguments</dt><dd><code>MAX_ITERATIONS=20 MAX_HOURS=4 MAX_BUDGET_USD=5 MODEL=opus</code></dd>
+                <dt>Stop</dt><dd><code>touch files/STOP</code> stops it after the current iteration</dd></dl>
+          </article>
+
+          <p class="phase">Gates</p>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:unblock</h3><span class="tag accent">human</span></div>
+            <p>Takes you through each blocked task and open question, one at a time: what was tried, the options, and a recommendation. Your decision is recorded and applied, which may mean a spec edit, a design review, a task change or a retry.</p>
+            <dl><dt>Writes</dt><dd>Decision <code>D00N</code>, resolved <code>Q00N</code>, task notes</dd>
+                <dt>Resolves</dt><dd><span class="tag accent mono">BLOCKED</span> <span class="tag accent mono">NEEDS_HUMAN</span></dd></dl>
+          </article>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:project-status</h3><span class="tag">read-only</span></div>
+            <p>Shows the summary, task counts with a progress bar, the current and next task, what needs you, the latest log entries and open PRs.</p>
+          </article>
+
+          <p class="phase">Ship &amp; maintain</p>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:finalize</h3><span class="tag">end of project</span></div>
+            <p>Checks every task is done and every change synced, runs the full validation from a clean state, and runs the validator in project mode. Then it pushes the project branch and opens one PR per repo. It never force-pushes and never merges.</p>
+            <dl><dt>Writes</dt><dd>PR URLs in <code>progress.yaml</code>; signal <span class="tag mono">DONE</span></dd></dl>
+          </article>
+          <article class="skill">
+            <div class="skill-head"><h3>/specloop:update</h3><span class="tag">user-invoked</span></div>
+            <p>Gets the latest marketplace and updates the plugin, then reports the version before and after. Apply it with <code>/reload-plugins</code>.</p>
+          </article>
+        </div>
+
+        <div class="ref-section" id="validator">
+          <p class="eyebrow">Subagent</p>
+          <h2 class="title-lg"><code style="font-size:.8em">specloop:validator</code></h2>
+          <p class="section-lede" style="margin-bottom:24px">An independent verifier. It didn't write the code, it has no stake in it passing, and it only gets the task path, the repo and the base commit, never the implementer's reasoning. When in doubt, it fails the task. It can read and run code but not edit it.</p>
+          <div class="grid-2">
+            <div class="panel">
+              <span class="panel-label">Procedure</span>
+              <ul class="checks">
+                <li>Read the task, the requirements it covers and the spec's validation section</li>
+                <li>Review the diff since the base commit</li>
+                <li>Run every validation command and the regression suite itself</li>
+                <li>Map each acceptance criterion to a passing test. No evidence means not met</li>
+                <li>In project mode, check the whole spec before PRs open</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <span class="panel-label">Integrity audit: any of these fails the task</span>
+              <ul class="checks">
+                <li>Skipped, xfailed, deleted tests, or zero collected</li>
+                <li>Weakened assertions or loosened tolerances without a recorded decision</li>
+                <li>The unit under test mocked away</li>
+                <li>Expected values copied from the implementation's own output</li>
+                <li>Checks that can't fail (<code>|| true</code>)</li>
+                <li>"e2e" tests that never touch the real entry point</li>
+              </ul>
+            </div>
+          </div>
+          <div class="codeblock-wrap" style="margin-top:20px">
+            <div class="codeblock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="codeblock-file">verdict</span></div>
+<pre class="codeblock"><span class="fn">VERDICT: PASS</span>
+
+<span class="kw">Criteria</span>
+- [PASS] Output matches single-device layer within 1e-5 — <span class="str">test_column_parallel.py::test_ranks[2,4]</span>
+<span class="kw">Commands</span>
+- `pytest tests/e2e -q` → exit 0 (<span class="str">12 passed, 0 failed, 0 skipped</span>)
+<span class="kw">Integrity</span>
+- none</pre>
+          </div>
+        </div>
+
+        <div class="ref-section" id="runner">
+          <p class="eyebrow">Loop runner</p>
+          <h2 class="title-lg"><code style="font-size:.8em">specloop-loop</code></h2>
+          <p class="section-lede" style="margin-bottom:24px">A plain outer script that runs a capable inner step. Each iteration is <code>claude -p "/specloop:run-next"</code> in a fresh session, with logs in <code>files/logs/</code>. The script is in the plugin's <code>bin/</code>, and <code>/specloop:loop</code> starts it from the workspace root.</p>
+          <div class="grid-2">
+            <div class="panel panel-scroll">
+              <table class="table">
+                <tr><th>Variable</th><th>Default</th></tr>
+                <tr><td><code>MAX_ITERATIONS</code></td><td>50</td></tr>
+                <tr><td><code>MAX_HOURS</code></td><td>8, wall clock</td></tr>
+                <tr><td><code>MAX_BUDGET_USD</code></td><td>unset, per iteration</td></tr>
+                <tr><td><code>PERMISSION_MODE</code></td><td><code>auto</code></td></tr>
+                <tr><td><code>MODEL</code></td><td>unset</td></tr>
+              </table>
+            </div>
+            <div class="panel panel-scroll">
+              <table class="table">
+                <tr><th>Exit</th><th>Meaning</th></tr>
+                <tr><td><code>0</code></td><td>done (PRs opened) or stopped</td></tr>
+                <tr><td><code>2</code></td><td>not a workspace</td></tr>
+                <tr><td><code>10</code></td><td>blocked / needs a human</td></tr>
+                <tr><td><code>11</code></td><td>architecture checkpoint</td></tr>
+                <tr><td><code>12</code> <code>13</code></td><td>no signal / claude error: read the log</td></tr>
+                <tr><td><code>14</code></td><td>iteration or time limit</td></tr>
+              </table>
+            </div>
+          </div>
+          <p class="card-meta" style="font-size:13px">The workspace's <code>.claude/settings.json</code> allowlist only applies once the folder is trusted, which happens when you first open <code>claude</code> there interactively.</p>
+        </div>
+
+        <div class="ref-section" id="workspace">
+          <p class="eyebrow">Workspace files</p>
+          <h2 class="title-lg">State lives in files.</h2>
+          <p class="section-lede" style="margin-bottom:24px">IDs are never reused or renumbered: requirements <code>R1</code>, tasks <code>001</code>, changes <code>C001</code>, decisions <code>D001</code>, questions <code>Q001</code>, <code>ADR-001</code>. Completed tasks are never edited; changes become new tasks.</p>
+          <div class="grid-2">
+            <div class="panel panel-scroll">
+              <table class="table">
+                <tr><th>File</th><th>Role</th></tr>
+                <tr><td><code>docs/spec.md</code></td><td>What: requirements, repos, project branch, validation</td></tr>
+                <tr><td><code>docs/design.md</code></td><td>How: architecture, ADRs, revisit triggers</td></tr>
+                <tr><td><code>docs/spec-changes.yaml</code></td><td>Change log; <code>synced: false</code> is pending</td></tr>
+                <tr><td><code>tasks/NNN-slug.yaml</code></td><td>Units of work, run in numeric order</td></tr>
+                <tr><td><code>tasks/progress.yaml</code></td><td>Memory: log, decisions, learnings, questions, PRs</td></tr>
+                <tr><td><code>CLAUDE.md</code></td><td>Rules every session follows</td></tr>
+              </table>
+            </div>
+            <div class="codeblock-wrap">
+              <div class="codeblock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="codeblock-file">tasks/007-column-parallel.yaml</span></div>
+<pre class="codeblock"><span class="kw">id:</span> <span class="str">"007"</span>
+<span class="kw">title:</span> Column-parallel linear layer
+<span class="kw">type:</span> build          <span class="cm"># build | checkpoint</span>
+<span class="kw">status:</span> todo         <span class="cm"># todo | in_progress | done | blocked | obsolete</span>
+<span class="kw">covers:</span> [R2, R2.1]
+<span class="kw">repo:</span> core
+<span class="kw">depends_on:</span> [<span class="str">"005"</span>]
+<span class="kw">origin:</span> C001
+<span class="kw">acceptance_criteria:</span>
+  - Matches the single-device layer within 1e-5
+<span class="kw">validation:</span>
+  - <span class="kw">run:</span> <span class="fn">cd repos/core &amp;&amp; pytest tests/e2e -q</span>
+<span class="kw">attempts:</span> 0
+<span class="kw">notes:</span> []</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-section" id="updating">
+          <p class="eyebrow">Updating</p>
+          <h2 class="title-lg">Every push to <code style="font-size:.8em">main</code> is a release.</h2>
+          <p class="section-lede" style="margin-bottom:24px">The plugin has no version field, so each commit SHA counts as a new version. Run <code>/specloop:update</code>, then <code>/reload-plugins</code>. Loop iterations start fresh sessions and pick up the new version on their own. Plugin updates don't touch a workspace's <code>CLAUDE.md</code> or <code>.claude/settings.json</code>; rerun <code>/specloop:init</code> to merge template changes into them.</p>
+          <div class="cmd" style="max-width:520px"><span>claude plugin update specloop@jondeandres</span><button class="btn btn-ghost copy" type="button">Copy</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>Specloop &middot; a Claude Code plugin</span>
+    <nav><a href="./">Overview</a><a href="reference.html">Skills &amp; agents</a><a href="https://github.com/jondeandres/specloop" target="_blank" rel="noopener">GitHub</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>
