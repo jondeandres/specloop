@@ -61,9 +61,12 @@ set the task `blocked`, and go to step 7 with outcome `blocked`.
 
 ## 5. Self-check
 
-Run every `validation` command of the task and the spec's regression suite. Fix
-and re-run until they pass, or until you are going in circles: then go to step 7
-as a failed attempt with honest notes.
+Run every `validation` command of the task **except the spec's regression suite**
+(and any step that only re-runs it): the validator runs the full suite in step 6,
+so running it here too doubles the slowest part of the iteration. If you changed
+shared code and suspect wider breakage, run the affected tests directly. Fix and
+re-run until they pass, or until you are going in circles: then go to step 7 as a
+failed attempt with honest notes.
 
 ## 6. Independent validation
 
