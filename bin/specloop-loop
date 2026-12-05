@@ -3,6 +3,11 @@
 # All state lives in docs/ and tasks/, so each iteration starts clean.
 #
 # Stop:   touch files/STOP   (finishes the current iteration, then exits)  or Ctrl-C.
+#
+# --detach  start the loop in its own session (immune to signals sent to the
+#           launching terminal or agent's process group), print its PID and
+#           output file, and return at once. The running loop's PID is in
+#           files/loop.pid; its exit code is written to files/loop.exit.
 # Config (env vars):
 #   MAX_ITERATIONS   default 50
 #   MAX_HOURS        default 8     wall-clock limit for the whole run
@@ -11,14 +16,40 @@
 #   MODEL            unset         e.g. opus, sonnet
 #
 # Run it from the workspace root.
-# Exit codes: 0 done or stopped, 2 not a workspace, 10 blocked / needs human,
-#             11 checkpoint, 12 missing signal, 13 claude error, 14 limit reached.
+# Exit codes: 0 done or stopped, 2 not a workspace, 3 a loop is already running,
+#             10 blocked / needs human, 11 checkpoint, 12 missing signal,
+#             13 claude error, 14 limit reached, 15 interrupted by a signal.
 set -euo pipefail
 
 # Run from the workspace root (the folder /specloop:init set up).
 if [[ ! -d docs || ! -d tasks || ! -d files ]]; then
   echo "specloop-loop: not a Specloop workspace (no docs/, tasks/, files/). Run /specloop:init first." >&2
   exit 2
+fi
+
+PIDFILE="files/loop.pid"
+EXITFILE="files/loop.exit"
+LOG_DIR="files/logs"
+mkdir -p "$LOG_DIR"
+
+if [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+  echo "specloop-loop: a loop is already running (PID $(cat "$PIDFILE")). Stop it with: touch files/STOP" >&2
+  exit 3
+fi
+
+if [[ "${1:-}" == "--detach" ]]; then
+  out="$LOG_DIR/loop-$(date +%Y%m%d-%H%M%S).out"
+  rm -f "$EXITFILE"
+  # New session: signals aimed at the launcher's process group don't reach the loop.
+  if command -v setsid >/dev/null; then
+    nohup setsid "$0" >"$out" 2>&1 </dev/null &
+  else  # macOS has no setsid(1)
+    nohup perl -MPOSIX -e 'POSIX::setsid() or die "setsid: $!\n"; exec @ARGV' "$0" >"$out" 2>&1 </dev/null &
+  fi
+  for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -s "$PIDFILE" ]] && break; sleep 0.5; done
+  if [[ ! -s "$PIDFILE" ]]; then echo "specloop-loop: failed to start — see $out" >&2; exit 1; fi
+  echo "specloop-loop: started, PID $(cat "$PIDFILE"), output: $out"
+  exit 0
 fi
 
 MAX_ITERATIONS="${MAX_ITERATIONS:-50}"
@@ -29,9 +60,8 @@ MODEL="${MODEL:-}"
 
 SIGNAL="files/.loop-signal"
 STOP="files/STOP"
-LOG_DIR="files/logs"
-mkdir -p "$LOG_DIR"
-rm -f "$STOP"
+rm -f "$STOP" "$EXITFILE"
+echo $$ >"$PIDFILE"
 
 args=(-p "/specloop:run-next" --permission-mode "$PERMISSION_MODE")
 [[ -n "$MODEL" ]] && args+=(--model "$MODEL")
@@ -39,6 +69,21 @@ args=(-p "/specloop:run-next" --permission-mode "$PERMISSION_MODE")
 
 deadline=$(( $(date +%s) + MAX_HOURS * 3600 ))
 say() { printf '\n[specloop %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
+
+i=0; child=""; log=""
+on_exit() { local rc=$?; echo "$rc" >"$EXITFILE"; rm -f "$PIDFILE"; }
+kill_tree() { local p; for p in $(pgrep -P "$1"); do kill_tree "$p"; done; kill -TERM "$1" 2>/dev/null || true; }
+on_signal() {
+  trap - INT TERM HUP
+  [[ -n "$child" ]] && kill_tree "$child"
+  say "Interrupted by SIG$1 during iteration $i — stopping. The task in progress resumes on the next run."
+  [[ -n "$log" ]] && printf '\n[specloop] interrupted by SIG%s\n' "$1" >>"$log"
+  exit 15
+}
+trap on_exit EXIT
+trap 'on_signal INT' INT
+trap 'on_signal TERM' TERM
+trap 'on_signal HUP' HUP
 
 for (( i = 1; i <= MAX_ITERATIONS; i++ )); do
   if [[ -f "$STOP" ]]; then rm -f "$STOP"; say "STOP file found — stopping."; exit 0; fi
@@ -48,8 +93,13 @@ for (( i = 1; i <= MAX_ITERATIONS; i++ )); do
   log="$LOG_DIR/$(date +%Y%m%d-%H%M%S)-iter$i.log"
   say "Iteration $i/$MAX_ITERATIONS — log: $log"
 
-  if ! claude "${args[@]}" 2>&1 | tee "$log"; then
-    say "claude exited with an error — see $log"; exit 13
+  # In the background + wait, so a signal is handled at once instead of after claude exits.
+  ( claude "${args[@]}" 2>&1 | tee "$log"; exit "${PIPESTATUS[0]}" ) &
+  child=$!
+  rc=0; wait "$child" || rc=$?
+  child=""
+  if (( rc != 0 )); then
+    say "claude exited with an error (code $rc) — see $log"; exit 13
   fi
 
   signal="$(sed -n 1p "$SIGNAL" 2>/dev/null || true)"

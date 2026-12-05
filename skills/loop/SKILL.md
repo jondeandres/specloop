@@ -11,20 +11,34 @@ argument-hint: "[KEY=VALUE options, e.g. MAX_ITERATIONS=10 MODEL=opus]"
    or `/specloop:tasks-sync`.
 2. If `docs/spec-changes.yaml` has `synced: false` entries, a task is `blocked`, or the
    next task is a `checkpoint`, say so in one line and ask whether to start anyway.
-3. Run `specloop-loop` from the workspace root **in the background** (Bash,
-   `run_in_background`), prefixed by any options the user gave: $ARGUMENTS.
+3. Start it detached, from the workspace root, as a normal (foreground) Bash call,
+   prefixed by any options the user gave: `$ARGUMENTS specloop-loop --detach`.
    Options: `MAX_ITERATIONS` (50), `MAX_HOURS` (8), `MAX_BUDGET_USD` (per
-   iteration), `PERMISSION_MODE` (auto), `MODEL`.
-4. Tell the user it is running, that iteration logs go to `files/logs/`, and that
-   `touch files/STOP` stops it after the current iteration.
+   iteration), `PERMISSION_MODE` (auto), `MODEL`. It returns at once with the loop's
+   PID and output file (`files/logs/loop-*.out`). The loop runs in its own session,
+   so it survives this session's background tasks being stopped, and the IDE or
+   terminal closing. Never run it with `run_in_background` without `--detach`:
+   the loop would die with that task.
+   Exit 3 → a loop is already running (`files/loop.pid`); say so and stop.
+4. Watch it: start a waiter **in the background** (Bash, `run_in_background`) so you
+   are told when it ends:
+   `while kill -0 <PID> 2>/dev/null; do sleep 30; done; echo "exit $(cat files/loop.exit)"; tail -n 5 <output file>`.
+   If the waiter is stopped, the loop keeps running; check it with
+   `kill -0 $(cat files/loop.pid)`.
+5. Tell the user it is running, that its output and iteration logs go to
+   `files/logs/`, and that `touch files/STOP` stops it after the current iteration
+   (`kill $(cat files/loop.pid)` stops it now; the task in progress resumes on the
+   next run).
 
-When it exits, read `files/.loop-signal` and point to the next step:
+When it ends, read `files/loop.exit` and `files/.loop-signal` and point to the next step:
 
 | Exit | Meaning | Next |
 |---|---|---|
 | 0 | done (PRs opened) or stopped | — |
 | 2 | not a workspace | `/specloop:init` |
+| 3 | a loop is already running | wait, or stop it |
 | 10 | blocked / needs a human | `/specloop:unblock` |
 | 11 | architecture checkpoint | `/specloop:design-review` |
 | 12, 13 | no signal / claude error | read the newest log in `files/logs/` |
 | 14 | iteration or time limit | restart when ready |
+| 15 | interrupted by a signal | restart: the task in progress resumes |
