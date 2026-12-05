@@ -14,7 +14,8 @@ argument-hint: "[KEY=VALUE options, e.g. MAX_ITERATIONS=10 MODEL=opus]"
 3. Start it detached, from the workspace root, as a normal (foreground) Bash call,
    prefixed by any options the user gave: `$ARGUMENTS specloop-loop --detach`.
    Options: `MAX_ITERATIONS` (50), `MAX_HOURS` (8), `MAX_BUDGET_USD` (per
-   iteration), `PERMISSION_MODE` (auto), `MODEL`. It returns at once with the loop's
+   iteration), `PERMISSION_MODE` (auto), `MODEL`, `MAX_RETRIES` (2, network/API
+   errors only). It returns at once with the loop's
    PID and output file (`files/logs/loop-*.out`). The loop runs in its own session,
    so it survives this session's background tasks being stopped, and the IDE or
    terminal closing. Never run it with `run_in_background` without `--detach`:

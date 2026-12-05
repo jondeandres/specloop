@@ -14,6 +14,11 @@
 #   MAX_BUDGET_USD   unset         per-iteration spend cap (claude --max-budget-usd)
 #   PERMISSION_MODE  default auto  e.g. acceptEdits (relies on the workspace .claude/settings.json allowlist)
 #   MODEL            unset         e.g. opus, sonnet
+#   MAX_RETRIES      default 2     retries of an iteration that failed on a network/API
+#                                  error (waits 1 min, then 5 min); other errors stop at once
+#
+# On macOS each iteration runs under `caffeinate -i`, so idle sleep does not suspend it
+# (closing the lid on battery still does).
 #
 # Run it from the workspace root.
 # Exit codes: 0 done or stopped, 2 not a workspace, 3 a loop is already running,
@@ -57,6 +62,7 @@ MAX_HOURS="${MAX_HOURS:-8}"
 MAX_BUDGET_USD="${MAX_BUDGET_USD:-}"
 PERMISSION_MODE="${PERMISSION_MODE:-auto}"
 MODEL="${MODEL:-}"
+MAX_RETRIES="${MAX_RETRIES:-2}"
 
 SIGNAL="files/.loop-signal"
 STOP="files/STOP"
@@ -66,6 +72,11 @@ echo $$ >"$PIDFILE"
 args=(-p "/specloop:run-next" --permission-mode "$PERMISSION_MODE")
 [[ -n "$MODEL" ]] && args+=(--model "$MODEL")
 [[ -n "$MAX_BUDGET_USD" ]] && args+=(--max-budget-usd "$MAX_BUDGET_USD")
+run=(claude)
+command -v caffeinate >/dev/null && run=(caffeinate -i claude)
+
+# Errors worth retrying: the connection or the API, not the task.
+TRANSIENT='API Error: (Unable to connect|Connection|Request timed out|5[0-9][0-9]|Overloaded)|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|overloaded_error'
 
 deadline=$(( $(date +%s) + MAX_HOURS * 3600 ))
 say() { printf '\n[specloop %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
@@ -89,18 +100,28 @@ for (( i = 1; i <= MAX_ITERATIONS; i++ )); do
   if [[ -f "$STOP" ]]; then rm -f "$STOP"; say "STOP file found — stopping."; exit 0; fi
   if (( $(date +%s) >= deadline )); then say "Time limit (${MAX_HOURS}h) reached."; exit 14; fi
 
-  rm -f "$SIGNAL"
-  log="$LOG_DIR/$(date +%Y%m%d-%H%M%S)-iter$i.log"
-  say "Iteration $i/$MAX_ITERATIONS — log: $log"
+  for (( try = 0; ; try++ )); do
+    rm -f "$SIGNAL"
+    log="$LOG_DIR/$(date +%Y%m%d-%H%M%S)-iter$i.log"
+    say "Iteration $i/$MAX_ITERATIONS$( (( try > 0 )) && echo " (retry $try/$MAX_RETRIES)") — log: $log"
 
-  # In the background + wait, so a signal is handled at once instead of after claude exits.
-  ( claude "${args[@]}" 2>&1 | tee "$log"; exit "${PIPESTATUS[0]}" ) &
-  child=$!
-  rc=0; wait "$child" || rc=$?
-  child=""
-  if (( rc != 0 )); then
+    # In the background + wait, so a signal is handled at once instead of after claude exits.
+    ( "${run[@]}" "${args[@]}" 2>&1 | tee "$log"; exit "${PIPESTATUS[0]}" ) &
+    child=$!
+    rc=0; wait "$child" || rc=$?
+    child=""
+    (( rc == 0 )) && break
+
+    if (( try < MAX_RETRIES )) && grep -qE "$TRANSIENT" "$log"; then
+      delay=$(( try == 0 ? 60 : 300 ))
+      say "claude failed on a network/API error (code $rc) — retrying in ${delay}s. See $log"
+      sleep "$delay" & child=$!; wait "$child" || true; child=""
+      if [[ -f "$STOP" ]]; then rm -f "$STOP"; say "STOP file found — stopping."; exit 0; fi
+      if (( $(date +%s) >= deadline )); then say "Time limit (${MAX_HOURS}h) reached."; exit 14; fi
+      continue
+    fi
     say "claude exited with an error (code $rc) — see $log"; exit 13
-  fi
+  done
 
   signal="$(sed -n 1p "$SIGNAL" 2>/dev/null || true)"
   reason="$(sed -n 2p "$SIGNAL" 2>/dev/null || true)"

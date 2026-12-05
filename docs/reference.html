@@ -165,7 +165,7 @@
         <div class="ref-section" id="runner">
           <p class="eyebrow">Loop runner</p>
           <h2 class="title-lg"><code style="font-size:.8em">specloop-loop</code></h2>
-          <p class="section-lede" style="margin-bottom:24px">A plain outer script that runs a capable inner step. Each iteration is <code>claude -p "/specloop:run-next"</code> in a fresh session, with logs in <code>files/logs/</code>. The script is in the plugin's <code>bin/</code>, and <code>/specloop:loop</code> starts it from the workspace root with <code>--detach</code>: the loop runs in its own session, so closing the terminal, the IDE or the agent session that started it does not stop it. Its PID is in <code>files/loop.pid</code> and its exit code in <code>files/loop.exit</code>.</p>
+          <p class="section-lede" style="margin-bottom:24px">A plain outer script that runs a capable inner step. Each iteration is <code>claude -p "/specloop:run-next"</code> in a fresh session, with logs in <code>files/logs/</code>. The script is in the plugin's <code>bin/</code>, and <code>/specloop:loop</code> starts it from the workspace root with <code>--detach</code>: the loop runs in its own session, so closing the terminal, the IDE or the agent session that started it does not stop it. Its PID is in <code>files/loop.pid</code> and its exit code in <code>files/loop.exit</code>. An iteration that fails on a network or API error is retried after 1 and then 5 minutes; on macOS each iteration runs under <code>caffeinate -i</code> so idle sleep doesn't suspend it.</p>
           <div class="grid-2">
             <div class="panel panel-scroll">
               <table class="table">
@@ -175,6 +175,7 @@
                 <tr><td><code>MAX_BUDGET_USD</code></td><td>unset, per iteration</td></tr>
                 <tr><td><code>PERMISSION_MODE</code></td><td><code>auto</code></td></tr>
                 <tr><td><code>MODEL</code></td><td>unset</td></tr>
+                <tr><td><code>MAX_RETRIES</code></td><td>2, network/API errors only</td></tr>
               </table>
             </div>
             <div class="panel panel-scroll">
