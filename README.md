@@ -67,7 +67,8 @@ Each component is described in the [reference](https://jondeandres.github.io/spe
 .claude-plugin/   plugin and marketplace manifests
 skills/           skill definitions
 agents/           validator subagent
-bin/              specloop-init, specloop-loop
+bin/              specloop-init, specloop-loop, and the in-session state helpers
+                  (specloop-next, specloop-status, specloop-log, specloop-signal)
 templates/        workspace templates (spec, design, tasks, CLAUDE.md, settings)
 docs/             documentation site (GitHub Pages)
 ```

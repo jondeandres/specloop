@@ -15,22 +15,23 @@ repo. Address workspace files by their absolute path in Bash.
 
 ## 1. Pick
 
-Read `tasks/*.yaml` and `tasks/progress.yaml`.
+Run `specloop-next` from the workspace root. It applies the selection rules and
+prints one line:
 
-- No task files → signal `NEEDS_HUMAN` "no tasks: run /specloop:tasks-sync".
-- Any task `blocked` → signal `BLOCKED` "task NNN is blocked: run /specloop:unblock".
-- A task `in_progress` → resume it.
-- Otherwise take the lowest-numbered `todo` task whose `depends_on` are all `done`.
-- No `todo` left, everything `done` or `obsolete` → run `/specloop:finalize` and stop (it writes the signal).
-- `todo` tasks exist but none is runnable → signal `NEEDS_HUMAN` naming the unmet dependencies.
+- `TASK <id>` → implement (or resume) this task.
+- `CHECKPOINT <id>` → set `current_task`, add a `checkpoint` log entry
+  (`specloop-log <id> checkpoint "..."`), `specloop-signal CHECKPOINT
+  "checkpoint <id>: run /specloop:design-review"`, and stop. Do not mark it done;
+  `/specloop:design-review` does that.
+- `SIGNAL DONE ...` → run `/specloop:finalize` and stop (it writes the signal).
+- `SIGNAL <WORD> <reason>` (BLOCKED / NEEDS_HUMAN) → `specloop-signal <WORD>
+  "<reason>"` with the reason it printed, and stop.
 
-If the picked task is `type: checkpoint`: set `current_task`, add a `checkpoint`
-log entry, signal `CHECKPOINT` "checkpoint NNN: run /specloop:design-review", and stop.
-Do not mark it done; `/specloop:design-review` does that.
+Then read the picked task's `tasks/NNN-*.yaml` and `tasks/progress.yaml` for context.
 
 ## 2. Prepare
 
-- Set the task `status: in_progress` and `progress.yaml` → `current_task`.
+- `specloop-status <id> in_progress` (sets the task status and `current_task`).
 - Make sure `repos/<repo>` exists and is on the project branch (from `docs/spec.md`):
   - missing → `git clone <url> repos/<name>`;
   - branch exists locally → `git checkout <branch>`; on the remote only →
@@ -80,28 +81,37 @@ pass your reasoning or opinions about the code.
 
 ## 7. Record
 
+The scripts do the YAML surgery; you supply the judgment (outcome, notes,
+learnings). `specloop-status` and `specloop-log` edit `progress.yaml`; anything
+they don't cover (notes, `learnings`, `decisions`, `summary`, open questions) you
+still write by hand.
+
 **done**
 - Commit in the repo: `git add -A && git commit -m "[T<id>] <title>"`.
-- Task: `status: done`, plus a `learning` note if there is something worth keeping.
-- `progress.yaml`: log entry, new `learnings`/`decisions`, refresh `summary`,
-  `current_task: null`. Keep the last ~30 `learnings`; fold older or stale ones
-  into `summary` or drop them (same as `log`).
-- Signal `CONTINUE`.
+- `specloop-status <id> done`.
+- `specloop-log <id> done "<one-line summary>"`.
+- Add to `progress.yaml` by hand any new `learnings`/`decisions` and refresh
+  `summary` if needed. Add a task `learning` note if there is something worth keeping.
+  Keep the last ~30 `learnings`; fold older or stale ones into `summary` or drop them.
 
 **failed**
 - Leave the work uncommitted in the repo for the next attempt.
 - Task: `attempts += 1`; add an `attempt` note: what failed (with the key error
   lines), what you tried, and what to try next. The next session reads this cold.
-- `attempts >= 3` → `status: blocked` + open question (`kind: blocker`) summarizing
-  attempts and options → signal `BLOCKED`. Otherwise signal `CONTINUE`.
+- `attempts >= 3` → `specloop-status <id> blocked` + open question (`kind: blocker`)
+  summarizing attempts and options → go to step 8 with `BLOCKED`.
+  Otherwise go to step 8 with `CONTINUE`.
+- `specloop-log <id> failed "<one-line summary>"`.
 
-**blocked** (from step 4) → signal `BLOCKED`.
+**blocked** (from step 4) → `specloop-status <id> blocked`,
+`specloop-log <id> blocked "<summary>"`, go to step 8 with `BLOCKED`.
 
-Always add a `log` entry, then commit the workspace:
+Then commit the workspace:
 `cd <workspace root> && git add docs tasks && git commit -m "task <id>: <outcome>"`.
 
 ## 8. Signal
 
-Write `<workspace root>/files/.loop-signal` (absolute path; line 1: signal, line 2:
-one-line reason), check it is there (`cat` it), and update
-`progress.yaml` → `loop`. End with a 2–3 line summary of what happened.
+Run `specloop-signal <WORD> "<one-line reason>"` from the workspace root (pass
+`--ws=<workspace root>` if your shell cwd is inside a repo). It writes and verifies
+`files/.loop-signal` and records the signal in `progress.yaml` → `loop`.
+End with a 2–3 line summary of what happened.

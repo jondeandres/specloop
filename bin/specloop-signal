@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Write the loop signal and record it in progress.yaml, in one atomic step.
+#
+# Usage: specloop-signal <WORD> "<reason>"
+#   WORD: CONTINUE | CHECKPOINT | BLOCKED | NEEDS_HUMAN | DONE
+#
+# Writes files/.loop-signal (line 1: WORD, line 2: reason), verifies it landed,
+# and updates progress.yaml -> loop {last_signal, last_reason, last_run}.
+# ALWAYS writes to the workspace's files/.loop-signal (never a repo's), which is
+# the failure the loop guards against (specloop-loop stray-signal check). Run from
+# the workspace root; pass --ws=<path> if the shell cwd is inside a repo.
+set -euo pipefail
+
+WS="$PWD"
+WORD=""; REASON=""
+for a in "$@"; do
+  case "$a" in
+    --ws=*) WS="${a#--ws=}" ;;
+    *) if [[ -z "$WORD" ]]; then WORD="$a"; elif [[ -z "$REASON" ]]; then REASON="$a";
+       else echo "specloop-signal: too many args (quote the reason)" >&2; exit 64; fi ;;
+  esac
+done
+[[ -n "$WORD" ]] || { echo "usage: specloop-signal <WORD> \"<reason>\"" >&2; exit 64; }
+case "$WORD" in CONTINUE|CHECKPOINT|BLOCKED|NEEDS_HUMAN|DONE) ;; *)
+  echo "specloop-signal: bad signal '$WORD'" >&2; exit 64 ;; esac
+[[ -d "$WS/files" ]] || { echo "specloop-signal: not a workspace (no files/ under $WS)" >&2; exit 2; }
+
+SIG="$WS/files/.loop-signal"
+printf '%s\n%s\n' "$WORD" "$REASON" > "$SIG"
+
+# Verify it landed with the right first line.
+got="$(sed -n 1p "$SIG" 2>/dev/null || true)"
+[[ "$got" == "$WORD" ]] || { echo "specloop-signal: wrote $SIG but read back '$got'" >&2; exit 1; }
+
+python3 - "$WS" "$WORD" "$REASON" <<'PY'
+import sys, os, yaml
+from datetime import datetime
+
+ws, word, reason = sys.argv[1], sys.argv[2], sys.argv[3]
+prog_file = os.path.join(ws, "tasks", "progress.yaml")
+if os.path.exists(prog_file):
+    with open(prog_file) as fh:
+        prog = yaml.safe_load(fh) or {}
+    prog["loop"] = {
+        "last_signal": word,
+        "last_reason": reason or None,
+        "last_run": datetime.now().strftime("%Y-%m-%dT%H:%M"),
+    }
+    with open(prog_file, "w") as fh:
+        yaml.safe_dump(prog, fh, sort_keys=False, allow_unicode=True, default_flow_style=False)
+PY
+
+echo "signal: $WORD — $REASON"
+echo "wrote $SIG"

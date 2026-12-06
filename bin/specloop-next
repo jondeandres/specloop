@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Pick the next task to run, applying Specloop's selection rules deterministically.
+#
+# Prints ONE line to stdout, which run-next reads:
+#   TASK <id>        run (or resume) this task
+#   SIGNAL <WORD> <reason>   nothing to run; run-next writes this loop signal verbatim
+#                            WORD is one of: NEEDS_HUMAN | BLOCKED | DONE
+#   CHECKPOINT <id>  the next task is a checkpoint — run /specloop:design-review
+#
+# Rules (same order as run-next §1):
+#   no task files            -> SIGNAL NEEDS_HUMAN no tasks: run /specloop:tasks-sync
+#   any task blocked         -> SIGNAL BLOCKED task <id> is blocked: run /specloop:unblock
+#   a task in_progress       -> TASK <id>   (resume)
+#   lowest todo, deps done   -> TASK <id>   (or CHECKPOINT <id> if type: checkpoint)
+#   no todo left             -> SIGNAL DONE all tasks done or obsolete: run /specloop:finalize
+#   todo exists, none runnable-> SIGNAL NEEDS_HUMAN task <id> waits on <unmet deps>
+#
+# Judgment stays with Claude: this script only reads status/depends_on and applies
+# the rules. It never changes any file. Run it from the workspace root.
+set -euo pipefail
+
+WS="${1:-$PWD}"
+[[ "$WS" == --ws=* ]] && WS="${WS#--ws=}"
+cd "$WS"
+[[ -d tasks ]] || { echo "specloop-next: not a workspace (no tasks/)" >&2; exit 2; }
+
+python3 - "$WS" <<'PY'
+import sys, glob, os, yaml
+
+ws = sys.argv[1]
+files = sorted(glob.glob(os.path.join(ws, "tasks", "[0-9]*.yaml")))
+if not files:
+    print("SIGNAL NEEDS_HUMAN no tasks: run /specloop:tasks-sync")
+    sys.exit(0)
+
+tasks = {}
+order = []
+for f in files:
+    with open(f) as fh:
+        t = yaml.safe_load(fh) or {}
+    tid = str(t.get("id", "")).strip()
+    if not tid:
+        continue
+    t["_file"] = f
+    tasks[tid] = t
+    order.append(tid)
+
+order.sort()  # numeric-string ids sort correctly while zero-padded ("001" < "010")
+done = {tid for tid, t in tasks.items() if t.get("status") in ("done", "obsolete")}
+
+# Any blocked task halts the loop first.
+for tid in order:
+    if tasks[tid].get("status") == "blocked":
+        print(f"SIGNAL BLOCKED task {tid} is blocked: run /specloop:unblock")
+        sys.exit(0)
+
+# Resume an in-progress task before picking a new one.
+for tid in order:
+    if tasks[tid].get("status") == "in_progress":
+        print(f"TASK {tid}")
+        sys.exit(0)
+
+todo = [tid for tid in order if tasks[tid].get("status") == "todo"]
+if not todo:
+    print("SIGNAL DONE all tasks done or obsolete: run /specloop:finalize")
+    sys.exit(0)
+
+def deps_done(t):
+    return all(str(d) in done for d in (t.get("depends_on") or []))
+
+runnable = [tid for tid in todo if deps_done(tasks[tid])]
+if not runnable:
+    tid = todo[0]
+    unmet = [str(d) for d in (tasks[tid].get("depends_on") or []) if str(d) not in done]
+    print(f"SIGNAL NEEDS_HUMAN task {tid} waits on unmet dependencies: {', '.join(unmet)}")
+    sys.exit(0)
+
+tid = runnable[0]
+if tasks[tid].get("type") == "checkpoint":
+    print(f"CHECKPOINT {tid}")
+else:
+    print(f"TASK {tid}")
+PY

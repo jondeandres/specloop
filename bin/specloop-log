@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Append one entry to progress.yaml -> log, trim to the last 30, refresh `updated`.
+#
+# Usage: specloop-log <task-id> <outcome> "<summary>"
+#   outcome: done | failed | blocked | checkpoint | finalized
+#
+# The entry's content is Claude's judgment; this script only does the YAML surgery
+# (append + trim + timestamp) that is easy to get wrong by hand. It does NOT touch
+# learnings, decisions or open_questions — those stay Claude's to write. Run from
+# the workspace root. Rewrites the YAML (drops template comments on first write).
+set -euo pipefail
+
+WS="$PWD"
+ID=""; OUTCOME=""; SUMMARY=""
+for a in "$@"; do
+  case "$a" in
+    --ws=*) WS="${a#--ws=}" ;;
+    *) if [[ -z "$ID" ]]; then ID="$a";
+       elif [[ -z "$OUTCOME" ]]; then OUTCOME="$a";
+       elif [[ -z "$SUMMARY" ]]; then SUMMARY="$a";
+       else echo "specloop-log: too many args (quote the summary)" >&2; exit 64; fi ;;
+  esac
+done
+[[ -n "$ID" && -n "$OUTCOME" && -n "$SUMMARY" ]] || {
+  echo "usage: specloop-log <task-id> <outcome> \"<summary>\"" >&2; exit 64; }
+case "$OUTCOME" in done|failed|blocked|checkpoint|finalized) ;; *)
+  echo "specloop-log: bad outcome '$OUTCOME'" >&2; exit 64 ;; esac
+PROG="$WS/tasks/progress.yaml"
+[[ -f "$PROG" ]] || { echo "specloop-log: no $PROG" >&2; exit 2; }
+
+python3 - "$PROG" "$ID" "$OUTCOME" "$SUMMARY" <<'PY'
+import sys, yaml
+from datetime import datetime
+
+prog_file, tid, outcome, summary = sys.argv[1:5]
+with open(prog_file) as fh:
+    prog = yaml.safe_load(fh) or {}
+
+now = datetime.now()
+log = prog.get("log") or []
+if not isinstance(log, list):
+    log = []
+log.append({
+    "date": now.strftime("%Y-%m-%dT%H:%M"),
+    "task": tid,
+    "outcome": outcome,
+    "summary": summary,
+})
+prog["log"] = log[-30:]              # keep the last 30; older ones fold into summary by hand
+prog["updated"] = now.strftime("%Y-%m-%d")
+
+with open(prog_file, "w") as fh:
+    yaml.safe_dump(prog, fh, sort_keys=False, allow_unicode=True, default_flow_style=False)
+
+dropped = len(log) - len(prog["log"])
+print(f"logged: task {tid} {outcome}" + (f" (trimmed {dropped} old entries)" if dropped else ""))
+PY

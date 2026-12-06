@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Set a task's status, and mirror current_task in progress.yaml.
+#
+# Usage: specloop-status <id> <status>
+#   status: todo | in_progress | done | blocked | obsolete
+#
+# in_progress        -> progress.yaml current_task = <id>
+# done|blocked|obsolete -> progress.yaml current_task = null (if it was this task)
+#
+# Mechanical only: it changes the status field and current_task, nothing else.
+# attempts, notes, log entries and learnings stay Claude's job. Run from the
+# workspace root. Rewrites the YAML (drops template comments on first write).
+set -euo pipefail
+
+WS="$PWD"
+ID=""; STATUS=""
+for a in "$@"; do
+  case "$a" in
+    --ws=*) WS="${a#--ws=}" ;;
+    *) if [[ -z "$ID" ]]; then ID="$a"; elif [[ -z "$STATUS" ]]; then STATUS="$a";
+       else echo "specloop-status: too many args" >&2; exit 64; fi ;;
+  esac
+done
+[[ -n "$ID" && -n "$STATUS" ]] || { echo "usage: specloop-status <id> <status>" >&2; exit 64; }
+case "$STATUS" in todo|in_progress|done|blocked|obsolete) ;; *)
+  echo "specloop-status: bad status '$STATUS'" >&2; exit 64 ;; esac
+cd "$WS"
+[[ -d tasks ]] || { echo "specloop-status: not a workspace (no tasks/)" >&2; exit 2; }
+
+python3 - "$WS" "$ID" "$STATUS" <<'PY'
+import sys, glob, os, yaml
+
+ws, tid, status = sys.argv[1], sys.argv[2], sys.argv[3]
+
+# Find the task file by its id field (not its slug).
+task_file = None
+for f in sorted(glob.glob(os.path.join(ws, "tasks", "[0-9]*.yaml"))):
+    with open(f) as fh:
+        t = yaml.safe_load(fh) or {}
+    if str(t.get("id", "")).strip() == tid:
+        task_file, task = f, t
+        break
+if not task_file:
+    sys.exit(f"specloop-status: no task with id {tid}")
+
+task["status"] = status
+with open(task_file, "w") as fh:
+    yaml.safe_dump(task, fh, sort_keys=False, allow_unicode=True, default_flow_style=False)
+
+# Mirror current_task in progress.yaml.
+prog_file = os.path.join(ws, "tasks", "progress.yaml")
+if os.path.exists(prog_file):
+    with open(prog_file) as fh:
+        prog = yaml.safe_load(fh) or {}
+    if status == "in_progress":
+        prog["current_task"] = tid
+    elif status in ("done", "blocked", "obsolete") and str(prog.get("current_task")) == tid:
+        prog["current_task"] = None
+    with open(prog_file, "w") as fh:
+        yaml.safe_dump(prog, fh, sort_keys=False, allow_unicode=True, default_flow_style=False)
+
+print(f"task {tid}: status={status}")
+PY
