@@ -74,7 +74,7 @@
             <div class="joint"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></div>
             <div class="station human"><h4>Design</h4><p>Architecture and ADRs, agreed in a review. <code>docs/design.md</code></p></div>
             <div class="joint"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></div>
-            <div class="station"><h4>Tasks</h4><p>Ordered vertical slices, harness first, with checkpoints. <code>tasks/NNN.yaml</code></p></div>
+            <div class="station"><h4>Tasks</h4><p>Ordered vertical slices, sized to the effort: few tasks for small work. <code>tasks/NNN.yaml</code></p></div>
           </div>
         </div>
         <div class="lane">
@@ -192,7 +192,7 @@
           <tr><th>Signal</th><th>When</th><th>Your next step</th></tr>
           <tr><td><span class="tag mono">CONTINUE</span></td><td>Task passed, or failed with attempts left</td><td>Nothing: the next iteration starts</td></tr>
           <tr><td><span class="tag accent mono">BLOCKED</span></td><td>Spec ambiguity, missing credential, irreversible choice, or 3 failed attempts</td><td><code>/specloop:unblock</code>: decide, recorded as <code>D00N</code></td></tr>
-          <tr><td><span class="tag accent mono">CHECKPOINT</span></td><td>A planned architecture review: after the first e2e slice, before each milestone, before the end</td><td><code>/specloop:design-review</code>: recorded as <code>ADR-00N</code></td></tr>
+          <tr><td><span class="tag accent mono">CHECKPOINT</span></td><td>A planned architecture review on larger projects: after the first e2e slice, before each milestone, before the end</td><td><code>/specloop:design-review</code>: recorded as <code>ADR-00N</code></td></tr>
           <tr><td><span class="tag accent mono">NEEDS_HUMAN</span></td><td>No runnable task, or final validation failed</td><td><code>/specloop:project-status</code></td></tr>
           <tr><td><span class="tag mono">DONE</span></td><td>Every task done, full validation green, PRs opened</td><td>Review the pull requests</td></tr>
         </table>

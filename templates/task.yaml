@@ -2,6 +2,7 @@ id: "007"
 title: Short imperative title
 type: build                 # build | checkpoint
 status: todo                # todo | in_progress | done | blocked | obsolete
+size: M                     # S (≤ ½ day) | M (~1 day) | L (~2 days) of senior-engineer effort; none for checkpoints
 covers: [R2, R2.1]          # spec requirement IDs this task implements ([] for harness/checkpoint tasks)
 repo: <name>                # from the spec's Repositories table; null if none
 depends_on: ["005"]

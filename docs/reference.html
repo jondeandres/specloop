@@ -79,7 +79,7 @@
           <p class="phase">Plan</p>
           <article class="skill">
             <div class="skill-head"><h3>/specloop:tasks-sync</h3><span class="tag">planning</span></div>
-            <p>Generates tasks from the spec, or applies pending spec changes to existing ones. The validation harness always comes first, work is cut into vertical slices, and checkpoint tasks are placed at the milestones. Tasks that are already done are never edited.</p>
+            <p>Generates tasks from the spec, or applies pending spec changes to existing ones. It first estimates the effort and picks a size tier (XS–L), which sets how many tasks to plan and how much scaffolding to add: small work gets one or a few tasks with no separate harness or checkpoints, larger work gets a harness task first, vertical slices and checkpoints at the milestones. Tasks that are already done are never edited.</p>
             <dl><dt>Writes</dt><dd><code>tasks/NNN-slug.yaml</code>, <code>tasks/progress.yaml</code>; marks changes <code>synced: true</code></dd>
                 <dt>Checks</dt><dd>Every requirement covered, dependencies valid, YAML parses</dd></dl>
           </article>
@@ -217,6 +217,7 @@
 <span class="kw">title:</span> Column-parallel linear layer
 <span class="kw">type:</span> build          <span class="cm"># build | checkpoint</span>
 <span class="kw">status:</span> todo         <span class="cm"># todo | in_progress | done | blocked | obsolete</span>
+<span class="kw">size:</span> M              <span class="cm"># S (≤ ½ day) | M (~1 day) | L (~2 days)</span>
 <span class="kw">covers:</span> [R2, R2.1]
 <span class="kw">repo:</span> core
 <span class="kw">depends_on:</span> [<span class="str">"005"</span>]
